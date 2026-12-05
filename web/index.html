@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana Trading Bot — Paper Trading Terminal</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>◎ Solana Trading Bot</h1>
+    <p class="sub">Volatility-gated trend + mean-reversion bot · Paper mode only — no real orders, no funds move</p>
+  </div>
+  <div id="walletBox" class="wallet">
+    <span id="walletStatus">Wallet not connected (read-only)</span>
+    <button id="connectBtn">Connect Phantom</button>
+    <input id="addrInput" placeholder="or paste a Solana address" size="32">
+    <button id="addrBtn">Look up</button>
+    <div id="balanceLine" class="muted"></div>
+  </div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Live markets <span class="muted">— CoinGecko free API, no key</span></h2>
+    <div id="health" class="muted">Checking CoinGecko…</div>
+    <table id="marketsTable">
+      <thead><tr><th>Coin</th><th>Price (USD)</th><th>24h</th><th>7d</th><th>Market cap</th><th></th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <button id="refreshMarkets">Refresh prices</button>
+  </section>
+
+  <section class="card">
+    <h2>Backtester</h2>
+    <div class="controls">
+      <label>Coin <select id="btCoin"></select></label>
+      <label>Window
+        <select id="btDays">
+          <option value="30">30 days</option>
+          <option value="90" selected>90 days</option>
+          <option value="180">180 days</option>
+          <option value="365">365 days</option>
+        </select>
+      </label>
+      <label>Bars
+        <select id="btTf">
+          <option value="daily" selected>Daily</option>
+          <option value="4h">4-hour (≤30d)</option>
+        </select>
+      </label>
+      <label>Capital $ <input id="btCapital" type="number" value="10000" step="1000"></label>
+      <button id="runBt">Run backtest</button>
+    </div>
+    <div id="btSummary" class="metrics"></div>
+    <canvas id="equityChart" width="900" height="220"></canvas>
+    <div id="btTrades"></div>
+    <p class="muted small">Strategy: long-only dip-buy. Enter when price is &gt;1σ below a still-rising
+    20-bar SMA; exit on +8% take-profit, −5% stop-loss, or trend break. Position size risks
+    1% of equity per trade; a volatility gate blocks new trades when annualised vol &gt;200%.
+    Fees 0.10%/side. Past backtest results do not predict future returns.</p>
+  </section>
+
+  <section class="card">
+    <h2>Paper bot <span class="badge">PAPER ONLY</span></h2>
+    <div class="controls">
+      <label>Coin <select id="paperCoin"></select></label>
+      <button id="paperStart">▶ Start paper bot</button>
+      <button id="paperStop">■ Stop</button>
+      <button id="paperReset">Reset $10,000</button>
+      <span id="paperState" class="muted"></span>
+    </div>
+    <div id="paperSummary" class="metrics"></div>
+    <h3>Paper trades</h3>
+    <div id="paperTrades" class="muted">Bot not started yet.</div>
+    <h3>Log</h3>
+    <pre id="paperLog" class="log"></pre>
+    <p class="muted small">Polls CoinGecko once per minute (free-tier friendly) and re-evaluates the
+    same strategy on live prices. It never signs a transaction and never touches a wallet.</p>
+  </section>
+
+  <section class="card">
+    <h2>How it uses Solana &amp; CoinGecko</h2>
+    <ul>
+      <li><b>CoinGecko (core data):</b> <code>/coins/markets</code> for live prices,
+        <code>/coins/{id}/market_chart</code> for daily bars,
+        <code>/coins/{id}/ohlc</code> for 4h bars, <code>/simple/price</code> for paper-bot polling.
+        Free tier, no API key committed.</li>
+      <li><b>Solana:</b> wallet connect is read-only (Phantom <code>window.solana</code> if installed,
+        otherwise paste any address); SOL balance is read via the public Solana RPC
+        <code>getBalance</code>. No program is deployed in this MVP — the bot is a spot
+        paper-trading strategy over Solana-ecosystem tokens; perps execution is the
+        documented next step (see README).</li>
+      <li><b>What it does not do:</b> no real trading, no leverage, no custody, no keys stored.</li>
+    </ul>
+  </section>
+</main>
+<footer class="muted small">Built 1–8 Dec 2026 for the Solana Perps &amp; Prediction Markets Hackathon and the
+CoinGecko Long Tail Hackathon (Trading &amp; Financial Markets track). Educational demo, not financial advice.</footer>
+<script src="app.js"></script>
+</body>
+</html>
