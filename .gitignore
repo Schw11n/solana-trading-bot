@@ -1,0 +1,16 @@
+# Python / secrets / local state — never commit these
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+*secret*
+*credential*
+data/
+!.gitkeep
+.DS_Store
